@@ -440,6 +440,12 @@ u32 kk_kpad(u32 count, u32 chan, u8 *buf)
     c = &ST->ch[chan];
     poll_all();
     prev[0] = ONE; prev[1] = ONE;
+#ifdef KK_TEST_EMPTY_EVERY
+    /* test builds only (tools/dev/scripted): a Classic frame without a new sample, about every KK_TEST_EMPTY_EVERY
+     * frames (the time base ticks once per ~17 ms) */
+    if (count && (s32)R32F(buf, K_TYPE) == 2 && (tb() >> 20) % KK_TEST_EMPTY_EVERY == 0)
+        count = 0;
+#endif
 
     if (count && (s32)R32F(buf, K_TYPE) == 2) {
         /* Wii Remote + Classic Controller: rewrite every sample as a Nunchuk sample, oldest first (index 0 is the
@@ -533,6 +539,17 @@ s32 kk_probe(s32 res, u32 chan, s32 *type)
     if (chan > 3)
         return res;
     switch (ST->mode[chan]) {
+    case 0:
+        /* A Classic Controller on a frame where KPADRead had no new sample: kk_kpad has nothing to rewrite and so did
+         * not claim the channel.  Claim it here.  The game debounces what WPADProbe reports and parks the channel (no
+         * pad copy) for two frames after every change, so letting the type go 1 -> 2 -> 1 for a single frame costs
+         * three frames of input.  A real Bluetooth link has such frames now and then; Dolphin's emulated remote never
+         * does (tools/dev/scripted/t_empty.py forces them). */
+        if (res == 0 && *type == 2) {
+            ST->mode[chan] = 1;
+            *type = 1;
+        }
+        break;
     case 1:
         if (res == 0 && *type == 2)
             *type = 1;

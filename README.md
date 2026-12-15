@@ -13,12 +13,15 @@ Dolphin. Nothing from the game is included in this repository.
 
 ## Status
 
-Tested in Dolphin on the USA release with scripted GameCube pad input: the game
-sees the pad as a Wii Remote with a Nunchuk, and buttons and the control stick
-arrive where the same press would on a real pair. The patcher finds and
-verifies every patch site in both the USA and European `main.dol`, and rebuilds
-a USA disc image. **Not yet tested:** the Classic Controller, the European
-release in Dolphin, and a real Wii.
+Tested in a scripting build of Dolphin, on both the USA and European discs, as patched
+by the patcher: the game sees a GameCube pad or a Classic Controller as a Wii Remote
+with a Nunchuk, and every button, stick direction and gesture arrives where the same
+press would on a real pair (56 checks per release, including a real Nunchuk, which is
+left alone). With only a pad or a Classic Controller the game goes from the title through
+New Game or Story Mode into a level and its pause menu. The patcher finds and verifies
+every patch site in both retail `main.dol` files. The tests are in
+[tools/dev/scripted](tools/dev/scripted). **Not yet tested:** a real Wii, and plugging
+the pad in or out while the game runs.
 
 **Known limits:**
 
@@ -121,7 +124,7 @@ pre-assembled in `tools/prebuilt/` (checked by `tools/check.py`); with
 rebuild them from `src/`:
 
 ```bash
-KRUSTY_DOLS=/dir/with/RQ4E78.dol,RQ4P78.dol python3 tools/gen_prebuilt.py
+KRUSTY_DOLS=<dir with RQ4E78.dol and RQ4P78.dol> python3 tools/gen_prebuilt.py
 python3 tools/build.py        # regenerate codes/ and riivolution/
 python3 tools/check.py        # consistency checks (no game files needed)
 KRUSTY_DOLS=... python3 tools/verify.py   # checks the patch against the retail DOLs
