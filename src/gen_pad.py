@@ -29,7 +29,8 @@ HOOKS = (
 
 
 def compile_hook(name, defs):
-    defs = dict(defs, **{k: v for k, v in os.environ.items() if k in ('DRIVE_SIGN', 'FLIGHT_XSIGN', 'FLIGHT_YSIGN')})
+    defs = dict(defs, **{k: v for k, v in os.environ.items()
+                         if k in ('DRIVE_SIGN', 'FLIGHT_XSIGN', 'FLIGHT_YSIGN', 'KK_TEST_EMPTY_EVERY')})
     tmp = tempfile.mkdtemp(prefix='kkpad')
     D = ['-D%s=%s' % kv for kv in defs.items()] + ['-DHOOK_' + name]
     cflags = ['-O2', '-fno-unroll-loops', '-mbig-endian', '-msoft-float', '-msdata=none', '-ffreestanding', '-fno-pic',

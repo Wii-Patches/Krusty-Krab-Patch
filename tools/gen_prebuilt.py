@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Dev-time: regenerate tools/prebuilt/<feature>_<region>.json from src/ and your own retail main.dol dumps.
 
-    KK_DOLS=/dir/with/RQ4E78.dol,RQ4P78.dol python3 tools/gen_prebuilt.py
+    KRUSTY_DOLS=<dir with RQ4E78.dol and RQ4P78.dol> python3 tools/gen_prebuilt.py
 
 Needs devkitPPC to compile the hooks.  End users never run this: the patcher reads the JSON.
 """
@@ -20,22 +20,25 @@ import gen_pad
 
 
 def dol_for(region):
-    base = os.environ.get('KK_DOLS', os.path.join(HERE, '..', 'dumps', 'dols'))
+    # KRUSTY_DOLS is what tools/verify.py reads; KK_DOLS is the name this script used to read
+    base = os.environ.get('KRUSTY_DOLS') or os.environ.get('KK_DOLS') or os.path.join(HERE, '..', 'dumps', 'dols')
     p = os.path.join(base, region + '.dol')
     if not os.path.exists(p):
-        sys.exit('set KK_DOLS to a directory holding %s.dol' % region)
+        sys.exit('set KRUSTY_DOLS to a directory holding %s.dol' % region)
     return Dol(p)
 
 
 def main():
-    os.makedirs(features.PREBUILT, exist_ok=True)
+    # KK_PREBUILT_OUT: write somewhere else (a test build, see tools/dev/scripted) instead of replacing tools/prebuilt
+    out = os.environ.get('KK_PREBUILT_OUT', features.PREBUILT)
+    os.makedirs(out, exist_ok=True)
     ref = dol_for('RQ4E78')
     for region in REGIONS:
         dol = dol_for(region)
         if len(dol.data) != REGIONS[region]['dol_size']:
             sys.exit('%s: main.dol is %d bytes, expected %d' % (region, len(dol.data), REGIONS[region]['dol_size']))
         for name, feat in (('pad', gen_pad.build(region, dol, ref)),):
-            path = os.path.join(features.PREBUILT, '%s_%s.json' % (name, region))
+            path = os.path.join(out, '%s_%s.json' % (name, region))
             with open(path, 'w') as f:
                 json.dump(features.dump(feat), f, indent=1)
                 f.write('\n')
