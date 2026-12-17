@@ -13,13 +13,14 @@ The hooks keep their variables at STATE: 0x80005C00 sits in zero padding between
 game's first text section (zero in the retail DOL of every release), so a Gecko code can use it without writing
 it.
 """
+
 CAVE_BASE = 0x80001820
 CAVE_LIMIT = 0x80003000
 
-PAD_BASE = 0x80001820         # hook trampolines
+PAD_BASE = 0x80001820  # hook trampolines
 PAD_END = 0x80003000
 
-WINDOWS = {'pad': (PAD_BASE, PAD_END)}
+WINDOWS = {"pad": (PAD_BASE, PAD_END)}
 
 STATE = 0x80005C00
 STATE_SIZE = 0x100
