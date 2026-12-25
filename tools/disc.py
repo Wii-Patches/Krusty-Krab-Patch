@@ -18,6 +18,10 @@ from dol import Dol
 from regions import REGIONS
 
 
+# Windows can still hold a file in the temporary folder; failing to delete it must not fail the patch.
+CLEANUP = {"ignore_cleanup_errors": True} if sys.version_info >= (3, 10) else {}
+
+
 def find_wit():
     """A wit bundled with this app (PyInstaller build) wins over PATH.
 
@@ -62,7 +66,7 @@ def run_patch(image_path, log, done, which=("pad",)):
             raise RuntimeError("nothing selected: tick at least one patch")
         fmt = "--iso" if image_path.lower().endswith(".iso") else "--wbfs"
 
-        with tempfile.TemporaryDirectory(prefix="krusty_krab_patch_") as tmp:
+        with tempfile.TemporaryDirectory(prefix="krusty_krab_patch_", **CLEANUP) as tmp:
             fst = os.path.join(tmp, "fst")
             log("extracting %s..." % os.path.basename(image_path))
             r = subprocess.run(
